@@ -1,8 +1,8 @@
 🌾 Stardew Valley - Crops Manager (QA Portfolio)
-Portfolio project showcasing QA, development, and automation skills.
+* Portfolio project showcasing QA, development, and automation skills.
 
 📋 About the Project
-A simple CRUD system to manage crops from the game Stardew Valley, including:
+* A simple CRUD system to manage crops from the game Stardew Valley, including:
 
 ✅ Full REST API
 ✅ Responsive web interface
@@ -29,9 +29,10 @@ Git
 ---
 
 🌾 Stardew Valley - Crops Manager (QA Portfolio)
-Projeto de portfólio demonstrando habilidades de QA, desenvolvimento e automação.
+* Projeto de portfólio demonstrando habilidades de QA, desenvolvimento e automação.
+
 📋 Sobre o Projeto
-Sistema CRUD simples para gerenciar crops (cultivos) do jogo Stardew Valley, incluindo:
+* Sistema CRUD simples para gerenciar crops (cultivos) do jogo Stardew Valley, incluindo:
 
 ✅ API REST completa
 ✅ Interface web responsiva
