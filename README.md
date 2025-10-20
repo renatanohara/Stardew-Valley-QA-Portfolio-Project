@@ -4,25 +4,18 @@
 📋 About the Project
 * A simple CRUD system to manage crops from the game Stardew Valley, including:
 
-✅ Full REST API
-
-✅ Responsive web interface
-
-✅ Test documentation (test cases, scenarios)
-
-✅ Example bug reports
-
-✅ Automation scripts
+* ✅ Full REST API
+* ✅ Responsive web interface
+* ✅ Test documentation (test cases, scenarios)
+* ✅ Example bug reports
+* ✅ Automation scripts
 
 🛠️ Technologies Used
 
-Backend: Node.js + Express
-
-Database: PostgreSQL
-
-Frontend: HTML5 + CSS3 + Vanilla JavaScript
-
-Automation: Shell Script
+* Backend: Node.js + Express
+* Database: PostgreSQL
+* Frontend: HTML5 + CSS3 + Vanilla JavaScript
+* Automation: Shell Script
 
 📦 Prerequisites
 
@@ -40,25 +33,18 @@ Before getting started, make sure you have installed:
 📋 Sobre o Projeto
 * Sistema CRUD simples para gerenciar crops (cultivos) do jogo Stardew Valley, incluindo:
 
-✅ API REST completa
-
-✅ Interface web responsiva
-
-✅ Documentação de testes (casos de teste, cenários)
-
-✅ Exemplos de bug reports
-
-✅ Scripts de automação
+* ✅ API REST completa
+* ✅ Interface web responsiva
+* ✅ Documentação de testes (casos de teste, cenários)
+* ✅ Exemplos de bug reports
+* ✅ Scripts de automação
 
 🛠️ Tecnologias Utilizadas
 
-Backend: Node.js + Express
-
-Banco de Dados: PostgreSQL
-
-Frontend: HTML5 + CSS3 + JavaScript Vanilla
-
-Automação: Shell Script
+* Backend: Node.js + Express
+* Banco de Dados: PostgreSQL
+* Frontend: HTML5 + CSS3 + JavaScript Vanilla
+* Automação: Shell Script
 
 📦 Pré-requisitos
 
