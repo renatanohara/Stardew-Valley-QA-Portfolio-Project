@@ -3,20 +3,78 @@ const API_URL = 'http://localhost:3000/crops';
 
 // Elementos do DOM
 const form = document.getElementById('crop-form');
-const formTitle = document.getElementById('form-title');
+const modalTitle = document.getElementById('modal-title');
 const cropsList = document.getElementById('crops-list');
 const cropsTable = document.getElementById('crops-table');
 const loading = document.getElementById('loading');
 const errorDiv = document.getElementById('error');
+const modal = document.getElementById('crop-modal');
+const cropsCount = document.getElementById('crops-count');
 
-// Controle de edição
+// Controle de edição e dados
 let editingId = null;
+let allCrops = []; // Store all crops for filtering
 
 // Inicializar quando página carregar
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Página carregada! Buscando crops...');
     loadCrops();
+    setupModalEvents();
 });
+
+// FUNÇÃO: Configurar eventos do modal
+function setupModalEvents() {
+    // Fechar modal ao clicar fora dele
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+    
+    // Fechar modal com ESC
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.style.display === 'flex') {
+            closeModal();
+        }
+    });
+    
+    // Permitir busca com Enter na caixa de pesquisa
+    const searchInput = document.getElementById('search-name');
+    if (searchInput) {
+        searchInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                filterCrops();
+            }
+        });
+    }
+}
+
+// FUNÇÃO: Abrir modal
+function openModal(cropId = null) {
+    if (cropId) {
+        editCrop(cropId);
+    } else {
+        // Novo crop
+        form.reset();
+        editingId = null;
+        modalTitle.textContent = 'Adicionar Novo Crop';
+    }
+    
+    modal.style.display = 'flex';
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden'; // Prevent background scroll
+}
+
+// FUNÇÃO: Fechar modal
+function closeModal() {
+    modal.style.display = 'none';
+    modal.classList.remove('show');
+    document.body.style.overflow = 'auto'; // Restore scroll
+    form.reset();
+    editingId = null;
+    modalTitle.textContent = 'Adicionar Novo Crop';
+}
 
 // FUNÇÃO: Carregar todos os crops
 async function loadCrops() {
@@ -34,14 +92,107 @@ async function loadCrops() {
         const crops = await response.json();
         console.log('Crops carregados:', crops);
         
+        allCrops = crops; // Store for filtering
         loading.style.display = 'none';
         cropsTable.style.display = 'table';
         
         displayCrops(crops);
+        updateCropsCount(crops.length);
     } catch (error) {
         console.error('Erro ao carregar:', error);
         loading.style.display = 'none';
         showError('Não foi possível carregar os crops. Verifique se a API está rodando!');
+    }
+}
+
+// FUNÇÃO: Atualizar contador de crops
+function updateCropsCount(count) {
+    cropsCount.textContent = `📊 Total: ${count} crop${count !== 1 ? 's' : ''} encontrado${count !== 1 ? 's' : ''}`;
+    cropsCount.style.display = count > 0 ? 'inline-block' : 'none';
+}
+
+// FUNÇÃO: Filtrar crops
+function filterCrops() {
+    const searchName = document.getElementById('search-name').value.toLowerCase().trim();
+    const filterSeason = document.getElementById('filter-season').value;
+    const sortBy = document.getElementById('sort-by').value;
+    
+    let filteredCrops = allCrops.filter(crop => {
+        const matchesName = crop.name.toLowerCase().includes(searchName);
+        const matchesSeason = !filterSeason || crop.season === filterSeason;
+        return matchesName && matchesSeason;
+    });
+    
+    // Sort crops
+    filteredCrops.sort((a, b) => {
+        switch (sortBy) {
+            case 'name':
+                return a.name.localeCompare(b.name);
+            case 'season':
+                return getSeasonOrder(a.season) - getSeasonOrder(b.season);
+            case 'growth_time':
+                return a.growth_time - b.growth_time;
+            case 'buy_price':
+                return a.buy_price - b.buy_price;
+            case 'sell_price':
+                return a.sell_price - b.sell_price;
+            default:
+                return 0;
+        }
+    });
+    
+    displayCrops(filteredCrops);
+    updateCropsCount(filteredCrops.length);
+}
+
+// FUNÇÃO: Limpar filtros
+function clearFilters() {
+    document.getElementById('search-name').value = '';
+    document.getElementById('filter-season').value = '';
+    document.getElementById('sort-by').value = 'name';
+    filterCrops();
+}
+
+// FUNÇÃO: Obter ordem da estação para classificação
+function getSeasonOrder(season) {
+    switch(season.toLowerCase()) {
+        case 'spring': return 1;
+        case 'summer': return 2;
+        case 'fall': return 3;
+        case 'winter': return 4;
+        case 'all': return 5;
+        default: return 6;
+    }
+}
+
+// FUNÇÃO: Obter estilo da estação baseado na cor
+function getSeasonStyle(season) {
+    const baseStyle = "padding: 4px 8px; border-radius: 4px; font-size: 0.9em; font-weight: 500; text-shadow: 0 1px 1px rgba(0,0,0,0.1);";
+    
+    switch(season.toLowerCase()) {
+        case 'spring':
+            // Rosa/Pink para primavera
+            return baseStyle + " background: #FFB6C1; color: #8B1538; border: 1px solid #FF69B4;";
+        
+        case 'summer':
+            // Amarelo quente para verão com contraste melhorado
+            return baseStyle + " background: #FF8C00; color: #FFFFFF; border: 1px solid #FF6347; text-shadow: 0 1px 2px rgba(0,0,0,0.3);";
+        
+        case 'fall':
+            // Laranja para outono
+            return baseStyle + " background: #FF8C00; color: #FFFFFF; border: 1px solid #FF6347;";
+        
+        case 'winter':
+            // Azul para inverno
+            return baseStyle + " background: #87CEEB; color: #191970; border: 1px solid #4169E1;";
+        
+        case 'all':
+            // Verde neutro para todas as estações
+            return baseStyle + " background: #90EE90; color: #006400; border: 1px solid #32CD32;";
+        
+        default:
+            // Cor padrão caso não encontre a estação
+            return baseStyle + " background: #a3b18a; color: #344e41; border: 1px solid #588157;";
     }
 }
 
@@ -50,10 +201,14 @@ function displayCrops(crops) {
     cropsList.innerHTML = '';
     
     if (crops.length === 0) {
+        const message = allCrops.length === 0 
+            ? 'Nenhum crop cadastrado ainda. Adicione o primeiro! 🌱'
+            : 'Nenhum crop encontrado com os filtros aplicados. 🔍';
+            
         cropsList.innerHTML = `
             <tr>
                 <td colspan="8" style="text-align: center; padding: 30px; color: #999;">
-                    Nenhum crop cadastrado ainda. Adicione o primeiro acima! 🌱
+                    ${message}
                 </td>
             </tr>
         `;
@@ -61,18 +216,19 @@ function displayCrops(crops) {
     }
     
     crops.forEach(crop => {
+        const seasonStyle = getSeasonStyle(crop.season);
         const row = document.createElement('tr');
         row.innerHTML = `
             <td><strong>#${crop.id}</strong></td>
             <td>${crop.name}</td>
-            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px; font-size: 0.9em;">${crop.season}</span></td>
+            <td><span style="${seasonStyle}">${crop.season}</span></td>
             <td>${crop.growth_time} dias</td>
             <td>${crop.buy_price}g</td>
             <td>${crop.sell_price}g</td>
             <td>${crop.regrowth_time ? crop.regrowth_time + ' dias' : '-'}</td>
             <td class="actions">
-                <button class="btn btn-edit" onclick="editCrop(${crop.id})">Editar</button>
-                <button class="btn btn-delete" onclick="deleteCrop(${crop.id})">Deletar</button>
+                <button class="btn btn-edit" onclick="openModal(${crop.id})">Edit</button>
+                <button class="btn btn-delete" onclick="deleteCrop(${crop.id})">Delete</button>
             </td>
         `;
         cropsList.appendChild(row);
@@ -124,9 +280,7 @@ form.addEventListener('submit', async function(e) {
         
         // Sucesso!
         alert('✅ ' + successMessage);
-        form.reset();
-        editingId = null;
-        formTitle.textContent = 'Adicionar Novo Crop';
+        closeModal();
         loadCrops();
         
     } catch (error) {
@@ -158,23 +312,12 @@ async function editCrop(id) {
         document.getElementById('regrowth_time').value = crop.regrowth_time || '';
         
         editingId = id;
-        formTitle.textContent = 'Editar Crop';
-        
-        // Scroll para o topo
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        modalTitle.textContent = 'Editar Crop';
         
     } catch (error) {
         console.error('Erro ao editar:', error);
         showError('Não foi possível carregar o crop para edição.');
     }
-}
-
-// FUNÇÃO: Cancelar edição
-function cancelEdit() {
-    form.reset();
-    editingId = null;
-    formTitle.textContent = 'Adicionar Novo Crop';
-    console.log('Edição cancelada');
 }
 
 // FUNÇÃO: Deletar crop

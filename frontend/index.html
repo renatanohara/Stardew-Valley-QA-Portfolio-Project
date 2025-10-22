@@ -3,91 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌾 Stardew Valley - Crops Manager</title>
+    <title>Stardew Valley - QA Portfolio</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>🌾 Stardew Valley - Crops Manager</h1>
-            <p>Gerenciador de Cultivos | Portfolio de QA</p>
-        </header>
+    <body>
+        <div class="container">
+            <header>
+                <h1>Stardew Valley - QA Portfolio</h1>
+                <p>Quality Assurance | Software Testing Portfolio</p>
+            </header>
 
-        <!-- Formulário para adicionar/editar crop -->
-        <section class="form-section">
-            <h2 id="form-title">Adicionar Novo Crop</h2>
-            <form id="crop-form">
-                <input type="hidden" id="crop-id">
-                
-                <div class="form-group">
-                    <label for="name">Nome do Crop:</label>
-                    <input type="text" id="name" required placeholder="Ex: Parsnip">
-                </div>
+            <main>
+                <section class="intro">
+                    <h2>Welcome to My QA Portfolio</h2>
+                    <p>This is a comprehensive study portfolio project designed to simulate real software development and quality assurance processes. Using the beloved Stardew Valley farming theme, this project demonstrates modern web development practices, testing methodologies, and professional QA workflows.</p>
+                </section>
 
-                <div class="form-group">
-                    <label for="season">Estação:</label>
-                    <select id="season" required>
-                        <option value="">Selecione...</option>
-                        <option value="Spring">Spring (Primavera)</option>
-                        <option value="Summer">Summer (Verão)</option>
-                        <option value="Fall">Fall (Outono)</option>
-                        <option value="Winter">Winter (Inverno)</option>
-                        <option value="All">All (Todas)</option>
-                    </select>
-                </div>
+                <section class="features">
+                    <h2>Project Objectives</h2>
+                    <ul>
+                        <li>Demonstrate full-stack development skills with real-world application</li>
+                        <li>Implement comprehensive testing strategies and quality assurance practices</li>
+                        <li>Showcase modern web technologies and development workflows</li>
+                        <li>Create documentation and test cases following industry standards</li>
+                    </ul>
+                </section>
 
-                <div class="form-group">
-                    <label for="growth_time">Tempo de Crescimento (dias):</label>
-                    <input type="number" id="growth_time" required min="1" placeholder="Ex: 4">
-                </div>
-
-                <div class="form-group">
-                    <label for="buy_price">Preço de Compra (g):</label>
-                    <input type="number" id="buy_price" required min="0" placeholder="Ex: 20">
-                </div>
-
-                <div class="form-group">
-                    <label for="sell_price">Preço de Venda (g):</label>
-                    <input type="number" id="sell_price" required min="0" placeholder="Ex: 35">
-                </div>
-
-                <div class="form-group">
-                    <label for="regrowth_time">Tempo de Recrescimento (dias) - Opcional:</label>
-                    <input type="number" id="regrowth_time" min="0" placeholder="Deixe vazio se não recrescer">
-                </div>
-
-                <div class="form-buttons">
-                    <button type="submit" class="btn btn-primary">Salvar</button>
-                    <button type="button" class="btn btn-secondary" onclick="cancelEdit()">Cancelar</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Lista de crops -->
-        <section class="list-section">
-            <h2>Lista de Crops</h2>
-            <div id="loading">Carregando...</div>
-            <div id="error" class="error-message"></div>
-            <table id="crops-table" style="display: none;">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>Estação</th>
-                        <th>Crescimento</th>
-                        <th>Compra</th>
-                        <th>Venda</th>
-                        <th>Recrescimento</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody id="crops-list">
-                    <!-- Crops serão inseridos aqui via JavaScript -->
-                </tbody>
-            </table>
-        </section>
-    </div>
-
-    <script src="app.js"></script>
-</body>
+                <section class="get-started">
+                    <h2>Explore the Features</h2>
+                    <p>Start exploring the application modules. Currently available:</p>
+                    <div class="feature-nav">
+                        <a href="crops.html" class="feature-card theme-crops">
+                            <span class="icon">🌱</span>
+                            <h3>Crops Manager</h3>
+                            <p>Complete CRUD operations for farm crop management</p>
+                        </a>
+                    </div>
+                    <p class="coming-soon">More features coming soon: Animals, Mining, Fishing, and more!</p>
+                </section>
+            </main>
+        </div>
+    </body>
 </html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" >
+    <meta name="description" content="QA Portfolio - Stardew Valley Crops Manager">
+    <title>🌾 Stardew Valley - Crops Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌾 Stardew Valley - Crops Manager</h1>
+            <p>Crops Manager | QA Portfolio</p>
+        </header>
+
+        <!-- Crops management section -->
+        <section class="list-section">
+            <div class="section-header">
+                <h2>Crops List</h2>
+            </div>
+
+            <!-- Filter section -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <div>
+                        <label for="search-name">🔍 Filter for name:</label>
+                        <input type="text" id="search-name" placeholder="Digite o nome do crop...">
+                    </div>
+                    
+                    <div>
+                        <label for="filter-season">🌱 Filter for season:</label>
+                        <select id="filter-season">
+                            <option value="">All Seasons</option>
+                            <option value="Spring">Spring</option>
+                            <option value="Summer">Summer</option>
+                            <option value="Fall">Fall</option>
+                            <option value="Winter">Winter</option>
+                            <option value="All">All</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="sort-by">📊 Sort by:</label>
+                        <select id="sort-by">
+                            <option value="name">Name</option>
+                            <option value="season">Season</option>
+                            <option value="growth_time">Growth Time</option>
+                            <option value="buy_price">Buy Price</option>
+                            <option value="sell_price">Sell Price</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action buttons row -->
+                <div class="filter-actions">
+                    <button class="btn btn-get" onclick="filterCrops()">
+                        Search
+                    </button>
+                    <button class="btn btn-new" onclick="openModal()">
+                        Add New Crop
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">
+                        🗑️ Clear Filters
+                    </button>
+                </div>
+            </div>
+
+            <div id="loading">Loading...</div>
+            <div id="error" class="error-message"></div>
+            <div id="crops-count" class="crops-count"></div>
+            
+            <table id="crops-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Season</th>
+                        <th>Growth</th>
+                        <th>Buy</th>
+                        <th>Sell</th>
+                        <th>Regrowth</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="crops-list">
+                    <!-- Crops serão inseridos aqui via JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Modal for Add/Edit Crop -->
+        <div id="crop-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">Add new crop</h2>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                </div>
+                
+                <form id="crop-form" class="modal-body">
+                    <input type="hidden" id="crop-id">
+                    
+                    <div class="form-group">
+                        <label for="name">Crop Name:</label>
+                        <input type="text" id="name" required placeholder="Ex: Parsnip">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="season">Season:</label>
+                        <select id="season" required>
+                            <option value="">Select...</option>
+                            <option value="Spring">Spring</option>
+                            <option value="Summer">Summer</option>
+                            <option value="Fall">Fall</option>
+                            <option value="Winter">Winter</option>
+                            <option value="All">All</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="growth_time">Growth Time (days):</label>
+                        <input type="number" id="growth_time" required min="1" placeholder="Ex: 4">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="buy_price">Buy Price (g):</label>
+                        <input type="number" id="buy_price" required min="0" placeholder="Ex: 20">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sell_price">Sell Price (g):</label>
+                        <input type="number" id="sell_price" required min="0" placeholder="Ex: 35">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regrowth_time">Regrowth Time (days) - Optional:</label>
+                        <input type="number" id="regrowth_time" min="0" placeholder="Leave empty if no regrowth">
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

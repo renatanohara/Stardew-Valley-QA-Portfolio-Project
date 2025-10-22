@@ -1,0 +1,179 @@
+*** Settings ***
+Documentation    Testes de API para Stardew Valley Crops
+Library          RequestsLibrary
+Library          Collections
+Library          JSONLibrary
+Library          BuiltIn
+
+Suite Setup      Create Session    api    http://localhost:3000
+Suite Teardown   Delete All Sessions
+
+*** Variables ***
+${BASE_URL}         http://localhost:3000
+${CROPS_ENDPOINT}   /crops
+${CREATED_ID}       ${EMPTY}
+
+*** Test Cases ***
+TC001 - Health Check da API
+    [Documentation]    Verifica se a API está funcionando
+    [Tags]    smoke    health
+    ${response}=    GET On Session    api    /health
+    Should Be Equal As Numbers    ${response.status_code}    200
+    Dictionary Should Contain Key    ${response.json()}    status
+    Should Be Equal    ${response.json()}[status]    OK
+
+TC002 - Listar Todos os Crops
+    [Documentation]    Lista todos os crops cadastrados
+    [Tags]    get    list
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}
+    Should Be Equal As Numbers    ${response.status_code}    200
+    ${crops}=    Set Variable    ${response.json()}
+    Should Not Be Empty    ${crops}
+    Length Should Be Greater Than    ${crops}    0
+
+TC003 - Buscar Crop por ID
+    [Documentation]    Busca um crop específico por ID
+    [Tags]    get    search
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}/1
+    Should Be Equal As Numbers    ${response.status_code}    200
+    ${crop}=    Set Variable    ${response.json()}
+    Should Be Equal As Numbers    ${crop}[id]    1
+    Dictionary Should Contain Key    ${crop}    name
+    Dictionary Should Contain Key    ${crop}    season
+
+TC004 - Buscar Crop Inexistente Retorna 404
+    [Documentation]    Tenta buscar crop que não existe
+    [Tags]    get    negative
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}/9999    expected_status=404
+    Should Be Equal As Numbers    ${response.status_code}    404
+    Should Contain    ${response.json()}[error]    não encontrado
+
+TC005 - Criar Novo Crop
+    [Documentation]    Cria um novo crop via POST
+    [Tags]    post    create
+    &{crop_data}=    Create Dictionary
+    ...    name=Robot Test Crop
+    ...    season=Summer
+    ...    growth_time=${10}
+    ...    buy_price=${50}
+    ...    sell_price=${120}
+    
+    ${response}=    POST On Session    api    ${CROPS_ENDPOINT}    json=${crop_data}
+    Should Be Equal As Numbers    ${response.status_code}    201
+    ${created_crop}=    Set Variable    ${response.json()}
+    Dictionary Should Contain Key    ${created_crop}    id
+    Should Be Equal    ${created_crop}[name]    Robot Test Crop
+    Set Suite Variable    ${CREATED_ID}    ${created_crop}[id]
+
+TC006 - Validar Campos Obrigatórios
+    [Documentation]    Tenta criar crop sem campos obrigatórios
+    [Tags]    post    validation
+    &{crop_data}=    Create Dictionary    name=Incomplete
+    ${response}=    POST On Session    api    ${CROPS_ENDPOINT}    json=${crop_data}    expected_status=400
+    Should Be Equal As Numbers    ${response.status_code}    400
+    Should Contain    ${response.json()}[error]    obrigatórios
+
+TC007 - Validar Estação Inválida
+    [Documentation]    Tenta criar crop com estação inválida
+    [Tags]    post    validation
+    &{crop_data}=    Create Dictionary
+    ...    name=Invalid Season
+    ...    season=InvalidSeason
+    ...    growth_time=${5}
+    ...    buy_price=${10}
+    ...    sell_price=${20}
+    
+    ${response}=    POST On Session    api    ${CROPS_ENDPOINT}    json=${crop_data}    expected_status=400
+    Should Be Equal As Numbers    ${response.status_code}    400
+    Should Contain    ${response.json()}[error]    inválida
+
+TC008 - Atualizar Crop Existente
+    [Documentation]    Atualiza dados de um crop
+    [Tags]    put    update
+    &{crop_data}=    Create Dictionary
+    ...    name=Updated by Robot
+    ...    season=Fall
+    ...    growth_time=${15}
+    ...    buy_price=${100}
+    ...    sell_price=${300}
+    
+    ${response}=    PUT On Session    api    ${CROPS_ENDPOINT}/1    json=${crop_data}
+    Should Be Equal As Numbers    ${response.status_code}    200
+    ${updated}=    Set Variable    ${response.json()}
+    Should Be Equal    ${updated}[name]    Updated by Robot
+
+TC009 - Atualizar Crop Inexistente
+    [Documentation]    Tenta atualizar crop que não existe
+    [Tags]    put    negative
+    &{crop_data}=    Create Dictionary
+    ...    name=Non Existent
+    ...    season=Spring
+    ...    growth_time=${5}
+    ...    buy_price=${10}
+    ...    sell_price=${20}
+    
+    ${response}=    PUT On Session    api    ${CROPS_ENDPOINT}/9999    json=${crop_data}    expected_status=404
+    Should Be Equal As Numbers    ${response.status_code}    404
+
+TC010 - Buscar Crops por Estação
+    [Documentation]    Filtra crops por estação
+    [Tags]    get    filter
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}/season/Spring
+    Should Be Equal As Numbers    ${response.status_code}    200
+    ${crops}=    Set Variable    ${response.json()}
+    FOR    ${crop}    IN    @{crops}
+        Should Be Equal    ${crop}[season]    Spring
+    END
+
+TC011 - Obter Estatísticas
+    [Documentation]    Obtém estatísticas gerais
+    [Tags]    get    stats
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}/stats
+    Should Be Equal As Numbers    ${response.status_code}    200
+    ${stats}=    Set Variable    ${response.json()}
+    Dictionary Should Contain Key    ${stats}    total_crops
+    Should Be True    ${stats}[total_crops] > 0
+
+TC012 - Deletar Crop
+    [Documentation]    Deleta um crop criado
+    [Tags]    delete    cleanup
+    ${response}=    DELETE On Session    api    ${CROPS_ENDPOINT}/${CREATED_ID}
+    Should Be Equal As Numbers    ${response.status_code}    200
+    Should Contain    ${response.json()}[message]    sucesso
+    
+    # Verificar se foi deletado
+    ${verify}=    GET On Session    api    ${CROPS_ENDPOINT}/${CREATED_ID}    expected_status=404
+    Should Be Equal As Numbers    ${verify.status_code}    404
+
+TC013 - Deletar Crop Inexistente
+    [Documentation]    Tenta deletar crop que não existe
+    [Tags]    delete    negative
+    ${response}=    DELETE On Session    api    ${CROPS_ENDPOINT}/9999    expected_status=404
+    Should Be Equal As Numbers    ${response.status_code}    404
+
+TC014 - Validar Tempo de Resposta
+    [Documentation]    Verifica se API responde rápido
+    [Tags]    performance
+    ${start}=    Get Time    epoch
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}
+    ${end}=    Get Time    epoch
+    ${duration}=    Evaluate    ${end} - ${start}
+    Should Be True    ${duration} < 1    msg=API respondeu em mais de 1 segundo
+
+TC015 - Validar Headers da Resposta
+    [Documentation]    Valida headers HTTP
+    [Tags]    headers
+    ${response}=    GET On Session    api    ${CROPS_ENDPOINT}
+    Should Contain    ${response.headers}[Content-Type]    application/json
+    Dictionary Should Contain Key    ${response.headers}    Content-Type
+
+*** Keywords ***
+Crop Should Have Required Fields
+    [Arguments]    ${crop}
+    [Documentation]    Valida se crop tem todos os campos obrigatórios
+    Dictionary Should Contain Key    ${crop}    id
+    Dictionary Should Contain Key    ${crop}    name
+    Dictionary Should Contain Key    ${crop}    season
+    Dictionary Should Contain Key    ${crop}    growth_time
+    Dictionary Should Contain Key    ${crop}    buy_price
+    Dictionary Should Contain Key    ${crop}    sell_price

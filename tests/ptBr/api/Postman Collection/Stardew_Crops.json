@@ -1,0 +1,556 @@
+{
+  "info": {
+    "name": "Stardew Valley Crops API - Complete Collection",
+    "description": "Collection completa para testes da API de Crops do Stardew Valley. Inclui testes funcionais, validações e assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "12345"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "crop_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Database está conectado', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql('OK');",
+              "    pm.expect(jsonData.database).to.eql('Connected');",
+              "});",
+              "",
+              "pm.test('Response tem timestamp', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('timestamp');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        },
+        "description": "Verifica se a API está rodando e o banco está conectado"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Listar todos os crops",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response é um array', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Array não está vazio', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test('Crops têm campos obrigatórios', function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.length > 0) {",
+              "        pm.expect(jsonData[0]).to.have.property('id');",
+              "        pm.expect(jsonData[0]).to.have.property('name');",
+              "        pm.expect(jsonData[0]).to.have.property('season');",
+              "        pm.expect(jsonData[0]).to.have.property('growth_time');",
+              "        pm.expect(jsonData[0]).to.have.property('buy_price');",
+              "        pm.expect(jsonData[0]).to.have.property('sell_price');",
+              "    }",
+              "});",
+              "",
+              "pm.test('Tempo de resposta menor que 500ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops",
+          "host": ["{{base_url}}"],
+          "path": ["crops"]
+        },
+        "description": "Retorna lista completa de crops cadastrados"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Buscar crop por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Crop tem ID correto', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test('Crop tem nome', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.name).to.be.a('string');",
+              "    pm.expect(jsonData.name).to.not.be.empty;",
+              "});",
+              "",
+              "pm.test('Season é válida', function () {",
+              "    var jsonData = pm.response.json();",
+              "    var validSeasons = ['Spring', 'Summer', 'Fall', 'Winter', 'All'];",
+              "    pm.expect(validSeasons).to.include(jsonData.season);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops/1",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "1"]
+        },
+        "description": "Busca um crop específico pelo ID"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Crop inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Mensagem de erro presente', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('error');",
+              "});",
+              "",
+              "pm.test('Mensagem contém texto correto', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error.toLowerCase()).to.include('não encontrado');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops/9999",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "9999"]
+        },
+        "description": "Tenta buscar crop que não existe"
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Criar novo crop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Crop foi criado com ID', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "    pm.expect(jsonData.id).to.be.a('number');",
+              "    ",
+              "    // Salvar ID para usar em outros testes",
+              "    pm.collectionVariables.set('crop_id', jsonData.id);",
+              "});",
+              "",
+              "pm.test('Crop tem timestamps', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('created_at');",
+              "    pm.expect(jsonData).to.have.property('updated_at');",
+              "});",
+              "",
+              "pm.test('Dados salvos corretamente', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.season).to.eql('Spring');",
+              "    pm.expect(jsonData.growth_time).to.eql(5);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Test Crop\",\n  \"season\": \"Spring\",\n  \"growth_time\": 5,\n  \"buy_price\": 50,\n  \"sell_price\": 100,\n  \"regrowth_time\": null\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/crops",
+          "host": ["{{base_url}}"],
+          "path": ["crops"]
+        },
+        "description": "Cria um novo crop"
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Validação campos obrigatórios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Mensagem de validação presente', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.include('obrigatórios');",
+              "});",
+              "",
+              "pm.test('Lista campos obrigatórios', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('required');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Incomplete Crop\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/crops",
+          "host": ["{{base_url}}"],
+          "path": ["crops"]
+        },
+        "description": "Tenta criar crop sem campos obrigatórios"
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Validação estação inválida",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Erro de estação inválida', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error.toLowerCase()).to.include('inválida');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Season Crop\",\n  \"season\": \"InvalidSeason\",\n  \"growth_time\": 5,\n  \"buy_price\": 10,\n  \"sell_price\": 20\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/crops",
+          "host": ["{{base_url}}"],
+          "path": ["crops"]
+        },
+        "description": "Tenta criar crop com estação inválida"
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Atualizar crop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Crop foi atualizado', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.sell_price).to.eql(300);",
+              "});",
+              "",
+              "pm.test('updated_at foi modificado', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.updated_at).to.not.eql(jsonData.created_at);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Crop\",\n  \"season\": \"Summer\",\n  \"growth_time\": 10,\n  \"buy_price\": 100,\n  \"sell_price\": 300,\n  \"regrowth_time\": 5\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/crops/1",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "1"]
+        },
+        "description": "Atualiza dados de um crop existente"
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Atualizar crop inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Non Existent\",\n  \"season\": \"Spring\",\n  \"growth_time\": 5,\n  \"buy_price\": 10,\n  \"sell_price\": 20\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/crops/9999",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "9999"]
+        },
+        "description": "Tenta atualizar crop que não existe"
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Deletar crop",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Mensagem de sucesso', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('sucesso');",
+              "});",
+              "",
+              "pm.test('Crop deletado é retornado', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('crop');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops/{{crop_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "{{crop_id}}"]
+        },
+        "description": "Deleta o crop criado anteriormente"
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Deletar crop inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops/9999",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "9999"]
+        },
+        "description": "Tenta deletar crop que não existe"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Buscar por estação",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Todos crops são da estação Spring', function () {",
+              "    var jsonData = pm.response.json();",
+              "    jsonData.forEach(function(crop) {",
+              "        pm.expect(crop.season).to.eql('Spring');",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops/season/Spring",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "season", "Spring"]
+        },
+        "description": "Filtra crops por estação"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Estatísticas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code é 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Total de crops é número', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.total_crops).to.be.a('number');",
+              "    pm.expect(jsonData.total_crops).to.be.above(0);",
+              "});",
+              "",
+              "pm.test('Versão da API presente', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('api_version');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crops/stats",
+          "host": ["{{base_url}}"],
+          "path": ["crops", "stats"]
+        },
+        "description": "Obtém estatísticas gerais"
+      },
+      "response": []
+    }
+  ]
+}
